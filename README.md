@@ -24,6 +24,11 @@ A real-time analytics dashboard for the Garage NFT Marketplace on Fuel blockchai
 
 ## 🚀 Quick Start
 
+### 🌐 Live Demo
+**[View Live Dashboard →](https://fspseva.github.io/garagedashboard/)**
+
+The dashboard is deployed on GitHub Pages and updates automatically with the latest data from the Garage NFT Marketplace.
+
 ### Prerequisites
 - Node.js 18+ 
 - npm or yarn package manager

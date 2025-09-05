@@ -57,7 +57,13 @@ export default function Dashboard() {
 
   const fetchCollectionData = async (collectionId: string) => {
     try {
-      const response = await fetch(`https://garage-api.bako.global/mainnet/collections/${collectionId}`)
+      const response = await fetch(`https://garage-api.bako.global/mainnet/collections/${collectionId}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      })
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
@@ -84,7 +90,13 @@ export default function Dashboard() {
     
     try {
       // First try to fetch all collections
-      const collectionsResponse = await fetch('https://garage-api.bako.global/mainnet/collections?limit=50')
+      const collectionsResponse = await fetch('https://garage-api.bako.global/mainnet/collections?limit=50', {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      })
       
       if (collectionsResponse.ok) {
         const collectionsData = await collectionsResponse.json()
@@ -115,7 +127,18 @@ export default function Dashboard() {
       
     } catch (error) {
       console.error('Error loading collections:', error)
-      setError('Failed to load collection data. Please check your internet connection and try again.')
+      setError('Failed to load collection data. This may be due to CORS restrictions on GitHub Pages.')
+      
+      // For GitHub Pages, try a more basic approach with known collection data
+      const fallbackCollections = Object.keys(COLLECTIONS).map(id => ({
+        id,
+        name: COLLECTIONS[id as keyof typeof COLLECTIONS],
+        metrics: { volume: 0, floorPrice: 0, sales: 0 },
+        description: `${COLLECTIONS[id as keyof typeof COLLECTIONS]} NFT Collection`
+      }))
+      
+      setCollections(fallbackCollections)
+      calculateStats(fallbackCollections)
     } finally {
       setLoading(false)
       setLastUpdated(new Date().toLocaleString())
@@ -171,7 +194,7 @@ export default function Dashboard() {
     })
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+    <div className="min-h-screen garage-gradient">
       <div className="container mx-auto p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -179,7 +202,7 @@ export default function Dashboard() {
             <h1 className="text-4xl font-bold tracking-tight">🏎️ Garage Analytics</h1>
             <p className="text-muted-foreground mt-2">Real-time insights into Fuel&apos;s premier NFT marketplace</p>
           </div>
-          <Button onClick={handleRefresh} disabled={loading} className="gap-2">
+          <Button onClick={handleRefresh} disabled={loading} className="gap-2 garage-hover">
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
@@ -194,7 +217,7 @@ export default function Dashboard() {
 
         {/* Market Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card>
+          <Card className="garage-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Volume</CardTitle>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
@@ -211,7 +234,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="garage-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Sales</CardTitle>
               <Activity className="h-4 w-4 text-muted-foreground" />
@@ -228,7 +251,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="garage-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Avg Floor Price</CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -245,7 +268,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="garage-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Active Collections</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
@@ -266,7 +289,7 @@ export default function Dashboard() {
         {/* Rankings */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Top Volume */}
-          <Card>
+          <Card className="garage-card">
             <CardHeader>
               <CardTitle className="text-lg">🔥 Top Volume</CardTitle>
               <CardDescription>Collections by trading volume</CardDescription>
@@ -303,7 +326,7 @@ export default function Dashboard() {
           </Card>
 
           {/* Highest Floor */}
-          <Card>
+          <Card className="garage-card">
             <CardHeader>
               <CardTitle className="text-lg">💎 Highest Floor</CardTitle>
               <CardDescription>Premium collections</CardDescription>
@@ -340,7 +363,7 @@ export default function Dashboard() {
           </Card>
 
           {/* Most Sales */}
-          <Card>
+          <Card className="garage-card">
             <CardHeader>
               <CardTitle className="text-lg">📈 Most Sales</CardTitle>
               <CardDescription>Highest transaction count</CardDescription>
@@ -383,7 +406,7 @@ export default function Dashboard() {
         </div>
 
         {/* Collection Table */}
-        <Card>
+        <Card className="garage-card">
           <CardHeader>
             <CardTitle>Collection Overview</CardTitle>
             <CardDescription>Complete collection metrics and performance data</CardDescription>
@@ -425,7 +448,7 @@ export default function Dashboard() {
                         <TableCell className="text-right">{sales.toLocaleString()}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center space-x-2">
-                            <Progress value={marketShare} className="w-16 h-2" />
+                            <Progress value={marketShare} className="w-16 h-2 garage-progress" />
                             <span className="text-xs text-muted-foreground min-w-0">
                               {marketShare.toFixed(1)}%
                             </span>
