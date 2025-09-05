@@ -36,6 +36,17 @@ interface Collection {
   description?: string
 }
 
+interface CollectionApiItem {
+  id: string
+  name: string
+  metrics?: {
+    floorPrice?: number
+    volume?: number
+    sales?: string | number
+  }
+  description?: string
+}
+
 interface MarketStats {
   totalVolume: number
   totalSales: number
@@ -101,11 +112,11 @@ export default function Dashboard() {
       if (collectionsResponse.ok) {
         const collectionsData = await collectionsResponse.json()
         if (collectionsData.success && collectionsData.data?.items) {
-          const knownCollections = collectionsData.data.items.filter((item: any) => 
+          const knownCollections = collectionsData.data.items.filter((item: CollectionApiItem) => 
             COLLECTIONS[item.id as keyof typeof COLLECTIONS]
           )
           
-          const processedCollections = knownCollections.map((item: any) => ({
+          const processedCollections = knownCollections.map((item: CollectionApiItem) => ({
             id: item.id,
             name: COLLECTIONS[item.id as keyof typeof COLLECTIONS] || item.name,
             metrics: item.metrics || {},
@@ -179,7 +190,7 @@ export default function Dashboard() {
     // Auto-refresh every 5 minutes
     const interval = setInterval(loadAllCollections, 5 * 60 * 1000)
     return () => clearInterval(interval)
-  }, [])
+  }, [loadAllCollections])
 
   // Sort collections by volume for rankings
   const sortedByVolume = [...collections].sort((a, b) => (b.metrics?.volume || 0) - (a.metrics?.volume || 0))
